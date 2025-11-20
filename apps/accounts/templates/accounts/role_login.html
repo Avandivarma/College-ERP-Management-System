@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Role-Based Login{% endblock %}
+
+{% block content %}
+
+<style>
+/* Full background with transparent overlay */
+.role-login-background {
+    background-image: url("{% static 'images/role-login-bg.jpg' %}");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    width: 100%;
+
+    padding-top: 90px; /* adjust for fixed navbar */
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-bottom: 40px;
+
+    position: relative;
+}
+
+/* Transparent dark overlay */
+.role-login-background::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(3px);
+}
+
+/* Glass login box */
+.role-login-box {
+    position: relative;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 30px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    color: white;
+}
+
+.role-login-box h2 {
+    font-weight: 600;
+    color: white;
+}
+</style>
+
+<div class="role-login-background">
+
+    <div class="role-login-box">
+
+        <h2 class="text-center mb-4">Role-Based Login</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-danger">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" required autofocus>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100">Login</button>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

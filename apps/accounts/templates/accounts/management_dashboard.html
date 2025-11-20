@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Management Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <h2 class="text-center mb-4">Management Dashboard</h2>
+
+  <div class="mb-4 text-end">
+    <a href="{% url 'management_control_panel' %}" class="btn btn-success">Go to Control Panel</a>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- VIEW FACULTY -->
+  <!-- ===================================================== -->
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">Faculty List</div>
+    <div class="card-body">
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Name</th><th>Department</th><th>Designation</th><th>Employee ID</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in faculty_list %}
+          <tr>
+            <td>{{ f.user.username }}</td>
+            <td>{{ f.department }}</td>
+            <td>{{ f.designation }}</td>
+            <td>{{ f.employee_id }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4">No Faculty Found</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- VIEW STUDENTS -->
+  <!-- ===================================================== -->
+  <div class="card mb-4">
+    <div class="card-header bg-secondary text-white">Student List</div>
+    <div class="card-body">
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Name</th><th>Reg No</th><th>Dept</th><th>Section</th><th>Sem</th><th>Year</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td>{{ s.user.username }}</td>
+            <td>{{ s.user.registration_number }}</td>
+            <td>{{ s.department }}</td>
+            <td>{{ s.section }}</td>
+            <td>{{ s.semester }}</td>
+            <td>{{ s.year_of_joining }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6">No Students Found</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- VIEW SUBJECTS -->
+  <!-- ===================================================== -->
+  <div class="card mb-4">
+    <div class="card-header bg-warning text-dark">Subject List</div>
+    <div class="card-body">
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Name</th><th>Code</th><th>Department</th><th>Semester</th><th>Max Marks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in subjects %}
+          <tr>
+            <td>{{ s.subjectName }}</td>
+            <td>{{ s.subjectCode }}</td>
+            <td>{{ s.department }}</td>
+            <td>{{ s.semester }}</td>
+            <td>{{ s.maxMarks }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="text-center">No Subjects Found</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+
+  <div class="card mb-4">
+  <div class="card-header bg-dark text-white">Faculty – Subject Assignments</div>
+  <div class="card-body">
+
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>Faculty</th>
+          <th>Subject</th>
+          <th>Section</th>
+          <th>Type</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for fs in faculty_subjects %}
+          <tr>
+            <td>{{ fs.faculty.user.username }}</td>
+            <td>{{ fs.subject.subjectName }}</td>
+            <td>{{ fs.section }}</td>
+            <td>{{ fs.subject_type }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-center">No assignments available</td></tr>
+        {% endfor %}
+      </tbody>
+
+    </table>
+
+  </div>
+</div>
+
+<!-- =============================== -->
+<!-- HOD VIEW ONLY LIST -->
+<!-- =============================== -->
+<div class="card mb-4">
+  <div class="card-header bg-primary text-white">HOD List</div>
+
+  <div class="card-body">
+
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Office Room</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for hod in hod_list %}
+        <tr>
+          <td>{{ hod.user.username }}</td>
+          <td>{{ hod.user.email }}</td>
+          <td>{{ hod.department }}</td>
+          <td>{{ hod.office_room }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center">No HODs found</td></tr>
+        {% endfor %}
+      </tbody>
+
+    </table>
+
+  </div>
+</div>
+
+
+
+</div>
+{% endblock %}

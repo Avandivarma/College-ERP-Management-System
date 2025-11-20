@@ -1,0 +1,559 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Management Control Panel{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <h2 class="text-center mb-4">Management Control Panel</h2>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-info">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Navigation -->
+  <div class="mb-4 text-end">
+    <a href="{% url 'management_dashboard' %}" class="btn btn-primary">View Dashboard</a>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- ADD FACULTY -->
+  <!-- ===================================================== -->
+  <div class="card mb-4">
+    <div class="card-header bg-success text-white">Add Faculty</div>
+    <div class="card-body">
+
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="add_faculty">
+
+        <div class="row">
+          <div class="col-md-4"><input name="faculty_name" class="form-control mb-2" placeholder="Name" required></div>
+          <div class="col-md-4"><input name="faculty_email" type="email" class="form-control mb-2" placeholder="Email" required></div>
+          <div class="col-md-4"><input name="faculty_password" type="password" class="form-control mb-2" placeholder="Password" required></div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4"><input name="faculty_department" class="form-control mb-2" placeholder="Department" required></div>
+          <div class="col-md-4"><input name="faculty_designation" class="form-control mb-2" placeholder="Designation" required></div>
+          <div class="col-md-4"><input name="faculty_employee_id" class="form-control mb-2" placeholder="Employee ID" required></div>
+        </div>
+
+        <button class="btn btn-success w-100">Add Faculty</button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- FACULTY LIST -->
+  <!-- ===================================================== -->
+  <div class="card mb-4">
+    <div class="card-header bg-dark text-white">All Faculty</div>
+    <div class="card-body">
+
+      <table class="table table-bordered table-striped">
+        <thead>
+          <tr>
+            <th>Name</th><th>Department</th><th>Designation</th><th>Employee ID</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in faculty_list %}
+          <tr>
+            <td>{{ f.user.username }}</td>
+            <td>{{ f.department }}</td>
+            <td>{{ f.designation }}</td>
+            <td>{{ f.employee_id }}</td>
+
+            <td>
+              <button class="btn btn-warning btn-sm"
+                onclick="openEditModal('faculty', '{{ f.id }}', '{{ f.user.username }}',
+                 '{{ f.department }}', '{{ f.designation }}', '{{ f.employee_id }}')">Edit</button>
+
+              <a href="?delete=1&model=faculty&id={{ f.id }}"
+                 onclick="return confirm('Delete {{ f.user.username }}?')"
+                 class="btn btn-danger btn-sm">Delete</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center">No Faculty Found</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- ADD STUDENT -->
+  <!-- ===================================================== -->
+  <div class="card mb-4">
+    <div class="card-header bg-secondary text-white">Add Student</div>
+    <div class="card-body">
+
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="add_student">
+
+        <div class="row">
+          <div class="col-md-4 mb-2"><input name="student_name" class="form-control" placeholder="Name" required></div>
+          <div class="col-md-4 mb-2"><input name="student_regno" class="form-control" placeholder="Registration No" required></div>
+          <div class="col-md-4 mb-2"><input name="student_department" class="form-control" placeholder="Department" required></div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4 mb-2"><input name="student_section" class="form-control" placeholder="Section" required></div>
+          <div class="col-md-4 mb-2"><input name="student_semester" type="number" class="form-control" placeholder="Semester" required></div>
+          <div class="col-md-4 mb-2"><input name="student_year" type="number" class="form-control" placeholder="Year of Joining" required></div>
+        </div>
+
+        <button class="btn btn-secondary w-100 mt-2">Add Student</button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- STUDENT LIST -->
+  <!-- ===================================================== -->
+  <div class="card mb-4">
+    <div class="card-header bg-dark text-white">All Students</div>
+    <div class="card-body">
+      <table class="table table-bordered table-striped">
+        <thead>
+          <tr>
+            <th>Name</th><th>Reg No</th><th>Dept</th><th>Section</th><th>Sem</th><th>Year</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td>{{ s.user.username }}</td>
+            <td>{{ s.user.registration_number }}</td>
+            <td>{{ s.department }}</td>
+            <td>{{ s.section }}</td>
+            <td>{{ s.semester }}</td>
+            <td>{{ s.year_of_joining }}</td>
+
+            <td>
+              <button class="btn btn-warning btn-sm"
+                onclick="openEditModal('student', '{{ s.id }}', '{{ s.user.username }}',
+                '{{ s.user.registration_number }}', '{{ s.department }}', '{{ s.section }}',
+                '{{ s.semester }}', '{{ s.year_of_joining }}')">Edit</button>
+
+              <a href="?delete=1&model=student&id={{ s.id }}"
+                 onclick="return confirm('Delete {{ s.user.username }}?')"
+                 class="btn btn-danger btn-sm">Delete</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center">No Students Found</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- ADD SUBJECT -->
+  <!-- ===================================================== -->
+  <div class="card mb-4">
+    <div class="card-header bg-warning">Add Subject</div>
+    <div class="card-body">
+
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="add_subject">
+
+        <div class="row">
+          <div class="col-md-3"><input name="subject_name" class="form-control mb-2" placeholder="Name" required></div>
+          <div class="col-md-3"><input name="subject_code" class="form-control mb-2" placeholder="Code" required></div>
+          <div class="col-md-3"><input name="subject_department" class="form-control mb-2" placeholder="Department" required></div>
+          <div class="col-md-3"><input name="subject_semester" type="number" class="form-control mb-2" placeholder="Semester" required></div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-3"><input name="subject_max_marks" type="number" class="form-control mb-2" placeholder="Max Marks" required></div>
+        </div>
+
+        <button class="btn btn-warning w-100 mt-2">Add Subject</button>
+      </form>
+    </div>
+  </div>
+  <!-- ===================================================== -->
+  <!-- SUBJECT LIST -->
+  <!-- ===================================================== -->
+  <div class="card mb-4">
+    <div class="card-header bg-warning text-dark">All Subjects</div>
+    <div class="card-body">
+
+      <table class="table table-bordered table-striped">
+        <thead>
+          <tr>
+            <th>Name</th><th>Code</th><th>Department</th><th>Semester</th><th>Max Marks</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in subjects %}
+          <tr>
+            <td>{{ s.subjectName }}</td>
+            <td>{{ s.subjectCode }}</td>
+            <td>{{ s.department }}</td>
+            <td>{{ s.semester }}</td>
+            <td>{{ s.maxMarks }}</td>
+
+            <td>
+              <button class="btn btn-warning btn-sm"
+                onclick="openEditModal('subject', '{{ s.subjectId }}',
+                '{{ s.subjectName }}', '{{ s.subjectCode }}',
+                '{{ s.department }}', '{{ s.semester }}',
+                '{{ s.maxMarks }}')">Edit</button>
+
+              <a href="?delete=1&model=subject&id={{ s.subjectId }}"
+                 onclick="return confirm('Delete {{ s.subjectName }}?')"
+                 class="btn btn-danger btn-sm">Delete</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center">No Subjects Found</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- ADD FACULTY TO SUBJECT -->
+<!-- ===================================================== -->
+
+  <div class="card mb-4">
+  <div class="card-header bg-info text-white">Assign Faculty to Subject</div>
+  <div class="card-body">
+    <form method="POST">
+      {% csrf_token %}
+      <input type="hidden" name="assign_subject">
+
+      <div class="row">
+
+        <div class="col-md-4 mb-2">
+          <label class="form-label">Select Faculty</label>
+          <select name="faculty_id" class="form-select">
+            {% for f in faculty_list %}
+              <option value="{{ f.id }}">
+                {{ f.user.username }} ({{ f.department }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-4 mb-2">
+          <label class="form-label">Select Subject</label>
+          <select name="subject_id" class="form-select">
+            {% for s in subjects %}
+              <option value="{{ s.subjectId }}">
+                {{ s.subjectName }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-2 mb-2">
+          <label class="form-label">Section</label>
+          <input name="section" class="form-control" placeholder="A" required>
+        </div>
+
+        <div class="col-md-2 mb-2">
+          <label class="form-label">Type</label>
+          <select name="subject_type" class="form-select">
+            <option value="THEORY">Theory</option>
+            <option value="LAB">Lab</option>
+          </select>
+        </div>
+
+      </div>
+
+      <button class="btn btn-info mt-3 w-100">Assign Faculty</button>
+    </form>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header bg-secondary text-white">Assigned Faculty to Subjects</div>
+  <div class="card-body">
+
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>Faculty</th>
+          <th>Subject</th>
+          <th>Section</th>
+          <th>Type</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for fs in faculty_subjects %}
+        <tr>
+          <td>{{ fs.faculty.user.username }}</td>
+          <td>{{ fs.subject.subjectName }}</td>
+          <td>{{ fs.section }}</td>
+          <td>{{ fs.subject_type }}</td>
+
+          <td>
+            <!-- Edit Button -->
+      <button type="button" class="btn btn-sm btn-warning"
+        onclick="openEditModal(
+          'faculty_subject',
+          '{{ fs.id }}',
+          '', '', '', 
+          '{{ fs.section }}',
+          '{{ fs.subject_type }}',
+          ''
+        )">Edit</button>
+
+
+            <!-- Delete Button -->
+            <a href="?delete=1&model=faculty_subject&id={{ fs.id }}"
+               onclick="return confirm('Delete assignment?')"
+               class="btn btn-sm btn-danger">Delete</a>
+
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center">No assignments yet</td></tr>
+        {% endfor %}
+      </tbody>
+
+    </table>
+
+  </div>
+</div>
+
+<!-- =============================== -->
+<!-- ADD HOD -->
+<!-- =============================== -->
+<div class="card mb-4">
+  <div class="card-header bg-primary text-white">Add HOD</div>
+
+  <div class="card-body">
+    <form method="POST">
+      {% csrf_token %}
+      <input type="hidden" name="add_hod">
+
+      <div class="row">
+        <div class="col-md-4 mb-2">
+          <input name="hod_name" class="form-control" placeholder="HOD Name" required>
+        </div>
+
+        <div class="col-md-4 mb-2">
+          <input name="hod_email" type="email" class="form-control" placeholder="HOD Email" required>
+        </div>
+
+        <div class="col-md-4 mb-2">
+          <input name="hod_password" type="password" class="form-control" placeholder="Password" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-2">
+          <input name="hod_department" class="form-control" placeholder="Department" required>
+        </div>
+
+        <div class="col-md-6 mb-2">
+          <input name="hod_office_room" class="form-control" placeholder="Office Room">
+        </div>
+      </div>
+
+      <button class="btn btn-primary w-100">Add HOD</button>
+
+    </form>
+  </div>
+</div>
+
+<!-- =============================== -->
+<!-- HOD LIST -->
+<!-- =============================== -->
+<div class="card mb-4">
+  <div class="card-header bg-dark text-white">All HODs</div>
+
+  <div class="card-body">
+
+    <table class="table table-striped table-bordered">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Office Room</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for hod in hod_list %}
+        <tr>
+          <td>{{ hod.user.username }}</td>
+          <td>{{ hod.user.email }}</td>
+          <td>{{ hod.department }}</td>
+          <td>{{ hod.office_room }}</td>
+
+          <td>
+
+            <!-- Edit -->
+            <button class="btn btn-warning btn-sm"
+              onclick="openEditModal(
+                'hod',
+                '{{ hod.id }}',
+                '{{ hod.user.username }}',
+                '{{ hod.user.email }}',
+                '{{ hod.department }}',
+                '{{ hod.office_room }}'
+              )">
+              Edit
+            </button>
+
+            <!-- Delete -->
+            <a href="?delete=1&model=hod&id={{ hod.id }}"
+               onclick="return confirm('Delete HOD {{ hod.user.username }}?')"
+               class="btn btn-danger btn-sm">Delete</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center">No HODs found.</td></tr>
+        {% endfor %}
+      </tbody>
+
+    </table>
+
+  </div>
+</div>
+
+
+
+
+  <!-- ===================================================== -->
+  <!-- EDIT MODAL -->
+  <!-- ===================================================== -->
+  <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Record</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+
+          <form method="POST" id="editForm">
+            {% csrf_token %}
+            <input type="hidden" name="edit_type" id="editType">
+            <input type="hidden" name="edit_id" id="editId">
+
+            <div id="editFields"></div>
+
+            <button class="btn btn-primary w-100 mt-3">Save Changes</button>
+          </form>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- JAVASCRIPT EDIT MODAL HANDLER -->
+<!-- ===================================================== -->
+
+<script>
+function openEditModal(type, id, name, reg_or_code, department,
+                       section_or_design, sem_or_emp, year_or_max) {
+
+  const modal = new bootstrap.Modal(document.getElementById('editModal'));
+  const editFields = document.getElementById('editFields');
+
+  document.getElementById('editType').value = type;
+  document.getElementById('editId').value = id;
+
+  editFields.innerHTML = "";
+
+  // FACULTY EDIT
+  if (type === 'faculty') {
+    editFields.innerHTML = `
+      <label>Name</label><input name="edit_name" class="form-control mb-2" value="${name}" required>
+      <label>Department</label><input name="edit_department" class="form-control mb-2" value="${department}" required>
+      <label>Designation</label><input name="edit_designation" class="form-control mb-2" value="${section_or_design}" required>
+      <label>Employee ID</label><input name="edit_employee_id" class="form-control mb-2" value="${sem_or_emp}" required>
+    `;
+  }
+
+  // STUDENT EDIT
+  else if (type === 'student') {
+    editFields.innerHTML = `
+      <label>Name</label><input name="edit_name" class="form-control mb-2" value="${name}" required>
+      <label>Registration No</label><input name="edit_regno" class="form-control mb-2" value="${reg_or_code}" required>
+      <label>Department</label><input name="edit_department" class="form-control mb-2" value="${department}" required>
+      <label>Section</label><input name="edit_section" class="form-control mb-2" value="${section_or_design}" required>
+      <label>Semester</label><input name="edit_semester" class="form-control mb-2" value="${sem_or_emp}" required>
+      <label>Year of Joining</label><input name="edit_year" class="form-control mb-2" value="${year_or_max}" required>
+    `;
+  }
+
+  // SUBJECT EDIT
+  else if (type === 'subject') {
+    editFields.innerHTML = `
+      <label>Subject Name</label><input name="edit_name" class="form-control mb-2" value="${name}" required>
+      <label>Subject Code</label><input name="edit_code" class="form-control mb-2" value="${reg_or_code}" required>
+      <label>Department</label><input name="edit_department" class="form-control mb-2" value="${department}" required>
+      <label>Semester</label><input name="edit_semester" class="form-control mb-2" value="${section_or_design}" required>
+      <label>Max Marks</label><input name="edit_max_marks" class="form-control mb-2" value="${sem_or_emp}" required>
+    `;
+  }
+
+  else if (type === 'faculty_subject') {
+    editFields.innerHTML = `
+      <label>Section</label>
+      <input name="edit_section" class="form-control mb-2" value="${section_or_design}" required>
+
+      <label>Subject Type</label>
+      <select name="edit_type_value" class="form-select mb-2">
+        <option value="THEORY" ${sem_or_emp === "THEORY" ? "selected" : ""}>Theory</option>
+        <option value="LAB" ${sem_or_emp === "LAB" ? "selected" : ""}>Lab</option>
+      </select>
+    `;
+}
+
+// ----------------------
+// HOD EDIT
+// ----------------------
+  else if (type === 'hod') {
+    editFields.innerHTML = `
+      <label>Name</label>
+      <input name="edit_name" class="form-control mb-2" value="${name}" required>
+
+      <label>Email</label>
+      <input name="edit_email" type="email" class="form-control mb-2" value="${reg_or_code}" required>
+
+      <label>Department</label>
+      <input name="edit_department" class="form-control mb-2" value="${department}" required>
+
+      <label>Office Room</label>
+      <input name="edit_office_room" class="form-control mb-2" value="${section_or_design}" required>
+    `;
+}
+
+
+  modal.show();
+}
+</script>
+
+{% endblock %}

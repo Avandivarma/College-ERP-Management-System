@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Student Login{% endblock %}
+
+{% block content %}
+
+<style>
+/* Full background image */
+.login-background {
+    background-image: url("{% static 'images/student-login-bg.jpg' %}");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    width: 100%;
+    
+    /* Space for fixed navbar (height: ~70px) */
+    padding-top: 90px;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-bottom: 40px;
+
+    /* Transparent dark overlay */
+    position: relative;
+}
+
+.login-background::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.45);   /* transparent layer */
+    backdrop-filter: blur(3px);     /* slight blur */
+}
+
+/* Card container */
+.login-box {
+    position: relative; /* ensure form sits above overlay */
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 30px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    color: white;
+}
+
+.login-box h2 {
+    font-weight: 600;
+    color: white;
+}
+</style>
+
+<div class="login-background">
+
+    <div class="login-box">
+
+        <h2 class="text-center mb-4">Student Login</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-danger">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="registration_number" class="form-label">Registration Number</label>
+                <input type="text" name="registration_number" class="form-control" required autofocus>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Login</button>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

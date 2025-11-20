@@ -1,0 +1,40 @@
+{% load static %}
+
+<style>
+.transparent-navbar {
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+</style>
+
+<nav class="navbar navbar-expand-lg navbar-dark transparent-navbar">
+  <div class="container-fluid">
+
+    <!-- ICON INSTEAD OF TEXT -->
+    <a class="navbar-brand" href="/">
+        <i class="fas fa-school fa-xl"></i>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+      <ul class="navbar-nav">
+        {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="btn btn-danger" href="{% url 'logout' %}">Logout</a>
+          </li>
+        {% else %}
+          <li class="nav-item me-2">
+            <a class="btn btn-warning" href="{% url 'student_login' %}">Student Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-warning" href="{% url 'role_login' %}">Login</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

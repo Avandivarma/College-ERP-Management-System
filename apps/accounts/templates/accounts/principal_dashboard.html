@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Principal Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+.tab { display: none; }
+.tab-btn { margin-right: 10px; }
+</style>
+
+<div class="container mt-4">
+
+    <h2 class="text-center mb-4">Principal Dashboard</h2>
+
+    {% if messages %}
+        {% for msg in messages %}
+            <div class="alert alert-info">{{ msg }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- TAB BUTTONS (same as HOD) -->
+    <div class="text-center mb-4">
+        <button class="btn btn-primary tab-btn" onclick="showTab('students')">Students</button>
+        <button class="btn btn-primary tab-btn" onclick="showTab('faculty')">Faculty</button>
+        <button class="btn btn-primary tab-btn" onclick="showTab('attendance')">Attendance</button>
+        <button class="btn btn-primary tab-btn" onclick="showTab('performance')">Performance</button>
+    </div>
+
+
+    <!-- =================================================== -->
+    <!-- STUDENTS TAB  (same structure as HOD cards) -->
+    <!-- =================================================== -->
+    <div id="students_tab" class="tab">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">Student Details</div>
+
+            <div class="card-body">
+                <table class="table table-bordered table-striped">
+                    <thead class="bg-success text-white">
+                        <tr>
+                            <th>Name</th>
+                            <th>Reg No</th>
+                            <th>Department</th>
+                            <th>Section</th>
+                            <th>Semester</th>
+                            <th>Joining Year</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in students %}
+                        <tr>
+                            <td>{{ s.user.username }}</td>
+                            <td>{{ s.user.registration_number }}</td>
+                            <td>{{ s.department }}</td>
+                            <td>{{ s.section }}</td>
+                            <td>{{ s.semester }}</td>
+                            <td>{{ s.year_of_joining }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center">No students found</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- =================================================== -->
+    <!-- FACULTY TAB -->
+    <!-- =================================================== -->
+    <div id="faculty_tab" class="tab">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">Faculty Details</div>
+
+            <div class="card-body">
+                <table class="table table-bordered table-striped">
+                    <thead class="bg-success text-white">
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Designation</th>
+                            <th>Employee ID</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in faculty_list %}
+                        <tr>
+                            <td>{{ f.user.username }}</td>
+                            <td>{{ f.user.email }}</td>
+                            <td>{{ f.department }}</td>
+                            <td>{{ f.designation }}</td>
+                            <td>{{ f.employee_id }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center">No faculty found</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- =================================================== -->
+    <!-- ATTENDANCE TAB -->
+    <!-- =================================================== -->
+    <div id="attendance_tab" class="tab">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">Attendance Summary</div>
+
+            <div class="card-body">
+                <table class="table table-bordered table-striped">
+                    <thead class="bg-success text-white">
+                        <tr>
+                            <th>Name</th>
+                            <th>Reg No</th>
+                            <th>Attendance %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in attendance_summary %}
+                        <tr>
+                            <td>{{ a.student.user.username }}</td>
+                            <td>{{ a.student.user.registration_number }}</td>
+                            <td>{{ a.percent }}%</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center">No attendance data</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- =================================================== -->
+    <!-- PERFORMANCE TAB -->
+    <!-- =================================================== -->
+    <div id="performance_tab" class="tab">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">IA Performance Report</div>
+
+            <div class="card-body">
+                <table class="table table-bordered table-striped">
+                    <thead class="bg-success text-white">
+                        <tr>
+                            <th>Student</th>
+                            <th>Reg No</th>
+                            <th>Subject</th>
+                            <th>IA1</th>
+                            <th>IA2</th>
+                            <th>IA3</th>
+                            <th>Average</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ia in ia_reports %}
+                        <tr>
+                            <td>{{ ia.student.user.username }}</td>
+                            <td>{{ ia.student.user.registration_number }}</td>
+                            <td>{{ ia.subject.subjectName }}</td>
+                            <td>{{ ia.ia1 }}</td>
+                            <td>{{ ia.ia2 }}</td>
+                            <td>{{ ia.ia3 }}</td>
+                            <td>{{ ia.average }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center">No IA marks found</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+
+<!-- TAB SWITCHER (same as HOD) -->
+<script>
+function showTab(tabName) {
+    document.querySelectorAll(".tab").forEach(tab => tab.style.display = "none");
+    document.getElementById(tabName + "_tab").style.display = "block";
+}
+
+// default tab
+showTab("students");
+</script>
+
+{% endblock %}

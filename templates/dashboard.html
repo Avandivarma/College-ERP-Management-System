@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+.dashboard-background {
+    background-image: url("{% static 'images/dashboard-bg.jpg' %}");
+    background-size: cover;
+    background-position: center;
+    min-height: 100vh;
+    margin: 0 !important;
+    padding: 90px 0 0 0 !important;  /* Push content below navbar */
+}
+
+.dashboard-background h1 {
+    color:white;
+    font-size: 3rem;
+    font-weight: 600;
+    text-shadow: 2px 2px 20px rgba(236, 11, 11, 0.7);
+    margin-left: 300px; /* optional */
+    z-index:1;
+}
+</style>
+
+<div class="dashboard-background w-100">
+    <h1>Welcome to College ERP Dashboard</h1>
+</div>
+
+{% endblock %}

@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Faculty Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+.tab { display: none; }
+.tab-btn { margin-right: 10px; }
+</style>
+
+<div class="container mt-4">
+
+    <h2 class="text-center mb-4">Faculty Dashboard</h2>
+
+    <!-- Success / Error Messages -->
+    {% if messages %}
+        {% for msg in messages %}
+            <div class="alert alert-info">{{ msg }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- TAB BUTTONS -->
+    <div class="text-center mb-3">
+        <button class="btn btn-primary tab-btn" onclick="showTab('attendance')">Mark Attendance</button>
+        <button class="btn btn-primary tab-btn" onclick="showTab('ia')">Enter IA Marks</button>
+        <button class="btn btn-primary tab-btn" onclick="showTab('syllabus')">Syllabus Tracking</button>
+        <button class="btn btn-primary tab-btn" onclick="showTab('schedule')">Lecture Schedule</button>
+    </div>
+
+    <!-- ======================= -->
+    <!-- 1) MARK ATTENDANCE TAB -->
+    <!-- ======================= -->
+    <div id="attendance_tab" class="tab" style="display:block">
+
+        <h4>Mark Attendance</h4>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="mark_attendance">
+
+            <div class="mb-2">
+                <label>Student</label>
+                <select name="student_id" class="form-select" required>
+                    <option value="">Select Student</option>
+                    {% for stu in students %}
+                        <option value="{{ stu.id }}">
+                            {{ stu.user.username }} ({{ stu.user.registration_number }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-2">
+                <label>Date</label>
+                <input type="date" name="date" class="form-control" value="{{ today }}" required>
+            </div>
+
+            <div class="mb-2">
+                <label>Period</label>
+                <select name="period" class="form-select" required>
+                    <option value="period_1">Period 1</option>
+                    <option value="period_2">Period 2</option>
+                    <option value="period_3">Period 3</option>
+                    <option value="period_4">Period 4</option>
+                    <option value="period_5">Period 5</option>
+                    <option value="period_6">Period 6</option>
+                    <option value="period_7">Period 7</option>
+                    <option value="period_8">Period 8</option>
+                </select>
+            </div>
+
+            <div class="mb-2">
+                <label>Status</label>
+                <select name="status" class="form-select" required>
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                </select>
+            </div>
+
+            <button class="btn btn-success w-100 mt-2">Save Attendance</button>
+        </form>
+    </div>
+
+    <!-- ======================= -->
+    <!-- 2) IA MARKS TAB -->
+    <!-- ======================= -->
+    <div id="ia_tab" class="tab">
+
+        <h4>Enter IA Marks</h4>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="enter_ia">
+
+            <label>Select Section</label>
+            <select name="section" class="form-select mb-3" required>
+                {% for sec in sections %}
+                    <option value="{{ sec }}">{{ sec }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Select Student</label>
+            <select name="student_id" class="form-select mb-3" required>
+                {% for stu in students %}
+                    <option value="{{ stu.id }}">{{ stu.user.username }} ({{ stu.user.registration_number }})</option>
+                {% endfor %}
+            </select>
+
+            <label>Select Subject</label>
+            <select name="subject_id" class="form-select mb-3" required>
+                {% for sub in subjects %}
+                    <option value="{{ sub.subjectId }}">{{ sub.subjectName }}</option>
+                {% endfor %}
+            </select>
+
+            <label>IA1 Marks</label>
+            <input type="number" name="ia1" class="form-control mb-2" min="0" max="50">
+
+            <label>IA2 Marks</label>
+            <input type="number" name="ia2" class="form-control mb-2" min="0" max="50">
+
+            <label>IA3 Marks</label>
+            <input type="number" name="ia3" class="form-control mb-2" min="0" max="50">
+
+            <button class="btn btn-success w-100 mt-2">Save IA Marks</button>
+        </form>
+    </div>
+
+    <!-- ======================= -->
+    <!-- 3) SYLLABUS TAB -->
+    <!-- ======================= -->
+    <div id="syllabus_tab" class="tab">
+
+        <h4 class="mb-3">Syllabus Tracking</h4>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_syllabus">
+
+            <div class="row mb-2">
+                <div class="col-md-6">
+                    <label>Subject</label>
+                    <select name="subject_id" class="form-select">
+                        {% for a in assignments %}
+                        <option value="{{ a.subject.subjectId }}">{{ a.subject.subjectName }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label>Total Units</label>
+                    <input type="number" name="total_units" class="form-control">
+                </div>
+
+                <div class="col-md-3">
+                    <label>Completed Units</label>
+                    <input type="number" name="completed_units" class="form-control">
+                </div>
+            </div>
+
+            <button class="btn btn-success w-100 mt-2">Save Syllabus</button>
+        </form>
+
+        <hr>
+
+        <h5>Existing Syllabus Records</h5>
+        <ul class="list-group">
+            {% for s in syllabus_list %}
+            <li class="list-group-item">
+                {{ s.subject.subjectName }} — {{ s.completed_units }}/{{ s.total_units }} ({{ s.completion_percent }}%)
+            </li>
+            {% empty %}
+            <li class="list-group-item">No syllabus records</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- ======================= -->
+    <!-- 4) LECTURE SCHEDULE TAB -->
+    <!-- ======================= -->
+    <div id="schedule_tab" class="tab">
+
+        <h4 class="mb-3">Lecture Schedule</h4>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_schedule">
+
+            <div class="row mb-2">
+                <div class="col-md-5">
+                    <label>Subject</label>
+                    <select name="subject_id" class="form-select">
+                        {% for a in assignments %}
+                        <option value="{{ a.subject.subjectId }}">{{ a.subject.subjectName }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label>Section</label>
+                    <input type="text" name="section" class="form-control" placeholder="A">
+                </div>
+
+                <div class="col-md-2">
+                    <label>Date</label>
+                    <input type="date" name="date" class="form-control">
+                </div>
+
+                <div class="col-md-1">
+                    <label>Start</label>
+                    <input type="time" name="start_time" class="form-control">
+                </div>
+
+                <div class="col-md-1">
+                    <label>End</label>
+                    <input type="time" name="end_time" class="form-control">
+                </div>
+            </div>
+
+            <button class="btn btn-success w-100 mt-2">Add Lecture</button>
+        </form>
+
+        <hr>
+
+        <h5>Lecture Schedule</h5>
+        <ul class="list-group">
+            {% for s in schedules %}
+            <li class="list-group-item">
+                {{ s.date }} - {{ s.subject.subjectName }} ({{ s.section }})
+                <span class="float-end">{{ s.start_time }} - {{ s.end_time }}</span>
+            </li>
+            {% empty %}
+            <li class="list-group-item">No scheduled classes</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+</div>
+
+<!-- ======================= -->
+<!-- TAB SWITCHER SCRIPT -->
+<!-- ======================= -->
+<script>
+function showTab(tabName) {
+    document.querySelectorAll(".tab").forEach(tab => tab.style.display = "none");
+    document.getElementById(tabName + "_tab").style.display = "block";
+}
+</script>
+
+{% endblock %}
